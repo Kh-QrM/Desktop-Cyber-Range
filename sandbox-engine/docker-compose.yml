@@ -1,0 +1,55 @@
+services:
+  # 1. Browser (Chrome)
+  browser:
+    build: ./browser
+    container_name: electron-browser
+    networks:
+      - internal_net
+    shm_size: '2gb'
+    depends_on:
+      - proxy
+
+  # 2. Proxy (Gateway)
+  proxy:
+    build: ./proxy
+    container_name: electron-proxy
+    networks:
+      - internal_net
+      - public_net
+    volumes:
+      - shared_logs:/data
+
+  # 3. Logger (Observer)
+  logger:
+    build: ./logger
+    container_name: electron-logger
+    networks:
+      - internal_net
+    volumes:
+      - shared_logs:/data
+
+  # 4. DNS (Resolver)
+  dns:
+    build: ./dns
+    container_name: electron-dns
+    networks:
+      - internal_net
+      - public_net
+
+  # 5. Scripts (Optional Python Automation)
+  scripts:
+    build: ./scripts
+    container_name: electron-scripts
+    networks:
+      - internal_net
+    command: tail -f /dev/null
+
+networks:
+  internal_net:
+    driver: bridge
+    internal: true # No internet without proxy
+  public_net:
+    driver: bridge
+
+volumes:
+  shared_logs:

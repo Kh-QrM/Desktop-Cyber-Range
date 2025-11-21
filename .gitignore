@@ -1,0 +1,9 @@
+node_modules/
+**/node_modules/
+electron-app/node_modules/
+*.log
+sandbox-engine/volumes/
+.DS_Store
+Thumbs.db
+dist/
+build/
